@@ -3,17 +3,26 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/examples/jsm/loaders/DRACOLoader.js';
-import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {REGIONS,REGION_BY_ID,ANATOMY_SOURCES} from '../data/anatomyCatalog.mjs';
 import {MODEL_VERSION,MODEL_FILES,MODEL_POSTER} from '../data/brainModel.mjs';
 import {meshMatches} from '../utils/brainStory.mjs';
+import {
+  createRealmsStudioEnv,
+  createObservatoryStageFloor,
+  createNeuralMotes,
+  createGlowSprite,
+  createEnergyFlowMaterial,
+  applyRealmsFresnelGhost,
+  spawnFocusShockwave,
+} from '../utils/realmsCine3d.mjs';
 import './CortexBrain.css';
 
 // v6 model axes: +X patient left, +Y superior, +Z anterior. A camera on +X sees the left hemisphere.
 const cache = new Map();
 const VIEWS = {perspective:[7.2,3.2,7.2], left:[10.5,1,0], right:[-10.5,1,0], top:[0,11,.01], front:[0,1,10.5],
   below:[3.4,-9.4,5.4], back:[5.6,2.2,-9.2], low:[6.4,-2.6,7.6], posterior:[7.4,3.4,-7.2]};
-const NEUTRAL = new THREE.Color('#bed0dc');
+const NEUTRAL = new THREE.Color('#7f9bb2');
+const DEEP_IDLE_PAIRS = [['dlpfc','acc'],['acc','amygdala'],['amygdala','hippocampus'],['hippocampus','thalamus'],['thalamus','callosum']];
 const MEDIAL_CUT = .004; // ~0.1 mm: removes only the flat midline face; medial cortex stays whole
 // Pick presets. Medial cortex opens the medial cutaway; buried or internal parts open the deep view.
 const MEDIAL = new Set(['acc','pcc','precuneus','visual']);
@@ -61,13 +70,9 @@ function printSnapshot(canvas){
   result.getContext('2d').drawImage(copy,left,top,right-left+1,bottom-top+1,padding,padding,right-left+1,bottom-top+1);
   return result.toDataURL('image/png');
 }
-// X-ray ghost: faces seen edge-on stay visible, faces seen head-on fade, so inner structures read clearly.
-function ghostify(material) {
-  material.onBeforeCompile = shader => {
-    shader.fragmentShader = shader.fragmentShader.replace('#include <dithering_fragment>',
-      '#include <dithering_fragment>\n float ccRim = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.0);\n gl_FragColor.a *= mix(.35, 1.6, ccRim);');
-  };
-  material.customProgramCacheKey = () => 'cc-ghost';
+// Realms Fresnel crystal shell applied to cortex in Deep Structures mode.
+function ghostify(material, timeUniform, linked=false) {
+  applyRealmsFresnelGhost(material, timeUniform, { rimColor: linked ? '#d4ad5a' : '#4fd1e8', linked });
 }
 // Label anchors: the vertex nearest the part's centre first, then up to 24 points spread over it
 // (farthest-point sampling), so the leader line can always end on a visible part of the region.
@@ -95,7 +100,7 @@ export default function CortexBrain({profile, onSelect, compact=false,focus=null
   const markerRefs=useRef([]),leaderRefs=useRef([]),storyRef=useRef(story),pickRef=useRef(onUserPick),glideRef=useRef(false),frameRef=useRef(false);
   const [mode,setMode] = useState('surface'), [view,setView] = useState('perspective');
   const [selected,setSelected] = useState(''), [status,setStatus] = useState('loading'), [attempt,setAttempt] = useState(0);
-  const [rotate,setRotate] = useState(false);
+  const [rotate,setRotate] = useState(()=>Boolean(compact)&&typeof window!=='undefined'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [touchActive,setTouchActive]=useState(false);
   const [loadRequested,setLoadRequested]=useState(()=>!compact||typeof window==='undefined'||!window.matchMedia('(max-width:700px)').matches);
   const [side,setSide]=useState('both'),[isolate,setIsolate]=useState(false),[regionColors,setRegionColors]=useState(true);
@@ -131,18 +136,82 @@ export default function CortexBrain({profile, onSelect, compact=false,focus=null
     catch {setStatus('unavailable');host.dataset.model='unavailable';return;}
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
     renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure=.92; renderer.localClippingEnabled=true;
+    renderer.toneMappingExposure=1.16; renderer.localClippingEnabled=true;
     renderer.domElement.setAttribute('aria-label','Rotate the 3D brain with pointer drag or arrow keys; plus and minus zoom. Region details are available below.');
     renderer.domElement.setAttribute('tabindex','0'); host.appendChild(renderer.domElement);
-    const pmrem=new THREE.PMREMGenerator(renderer);
-    const environment=pmrem.fromScene(new RoomEnvironment(renderer),.04).texture;scene.environment=environment;
+    const envRT=createRealmsStudioEnv(renderer,{bg:0x060b12,key:0xfff2e0,fill:0x38bdf8,rim:0xd4ad5a,intensity:1.15});
+    scene.environment=envRT.texture;
     const controls=new OrbitControls(camera,renderer.domElement);
     const markDirty=()=>{needsRender=true;};controls.addEventListener('change',markDirty);
-    controls.enableDamping=true; controls.enablePan=false; controls.dampingFactor=.08;
-    controls.minDistance=8; controls.maxDistance=22; controls.target.set(0,0,0); controls.autoRotateSpeed=.45;
-    scene.add(new THREE.HemisphereLight(0xd6eeff,0x15223a,.36));
-    const key=new THREE.DirectionalLight(0xfff3ea,2.45);key.position.set(5,7,7);scene.add(key);
-    const rim=new THREE.DirectionalLight(0x86d4ff,1.05);rim.position.set(-5,3,-6);scene.add(rim);
+    controls.enableDamping=true; controls.enablePan=false; controls.dampingFactor=.07;
+    controls.minDistance=8; controls.maxDistance=22; controls.target.set(0,0,0); controls.autoRotateSpeed=.32;
+    scene.add(new THREE.HemisphereLight(0xd2ecff,0x0b1522,.56));
+    const key=new THREE.DirectionalLight(0xfff2e0,2.25);key.position.set(5.5,7.5,7.2);scene.add(key);
+    const rim=new THREE.DirectionalLight(0x38bdf8,1.48);rim.position.set(-6.5,2.8,-6.2);scene.add(rim);
+    const warmUnder=new THREE.PointLight(0xd4ad5a,1.35,22);warmUnder.position.set(.5,-4.5,4.2);scene.add(warmUnder);
+    // Realms / Stiensgate observatory atmosphere: Palomar drafting floor, drifting neural motes, volumetric back-halos, synaptic ribbons
+    const atmosphereGroup=new THREE.Group();
+    const stageFloor=createObservatoryStageFloor({radius:8.6,y:-3.15,baseColor:'#060c13',gridColor:'#38bdf8',accentColor:'#d4ad5a',gridScale:.82,opacity:.78});
+    atmosphereGroup.add(stageFloor.mesh);
+    const motes=createNeuralMotes({count:compact?85:115,radius:6.4,height:5.4,colorA:'#38bdf8',colorB:'#d4ad5a',size:.18});
+    atmosphereGroup.add(motes.points);
+    const backHaloCyan=createGlowSprite('#22b8cf',9.2,.24,.22);backHaloCyan.position.set(-.4,.2,-3.2);atmosphereGroup.add(backHaloCyan);
+    const backHaloBrass=createGlowSprite('#d4ad5a',6.4,.14,.16);backHaloBrass.position.set(1.2,-.8,-3.6);atmosphereGroup.add(backHaloBrass);
+    scene.add(atmosphereGroup);
+    const synapseGroup=new THREE.Group();scene.add(synapseGroup);
+    let synapseMats=[],shockwaves=[];
+    const realmsTime={value:0};
+    let floorPulse=0;
+    const clearSynapses=()=>{
+      while(synapseGroup.children.length){
+        const ch=synapseGroup.children.pop();
+        if(ch.geometry)ch.geometry.dispose();
+        if(ch.userData?.__ownedTexture)ch.userData.__ownedTexture.dispose();
+        if(ch.material)ch.material.dispose();
+      }
+      synapseMats=[];
+    };
+    const centerOfRegion=(rid,wantedSide='both')=>{
+      const box=new THREE.Box3();
+      for(const m of meshes){
+        if(!m.userData.helper&&meshMatches(m.userData,rid,wantedSide))box.expandByPoint(m.userData.centre);
+      }
+      return box.isEmpty()?null:box.getCenter(new THREE.Vector3());
+    };
+    const rebuildSynapses=(nextMode,id,selectedSide,highlight)=>{
+      clearSynapses();
+      if(activeIsolate||nextMode==='cutaway')return;
+      const pairs=[];
+      if(highlight.length>=2){
+        for(let i=0;i<highlight.length-1;i++){
+          const a=highlight[i],b=highlight[i+1];
+          const pA=centerOfRegion(a.id,a.side),pB=centerOfRegion(b.id,b.side);
+          if(pA&&pB&&pA.distanceTo(pB)>.25)pairs.push({pA,pB,color:REGION_BY_ID[a.id]?.color||'#38bdf8',opacity:.9});
+        }
+      }else if(id&&REGION_BY_ID[id]){
+        const pA=centerOfRegion(id,selectedSide),rel=(REGION_BY_ID[id].related||[]).slice(0,3);
+        for(const rid of rel){
+          const pB=centerOfRegion(rid,selectedSide);
+          if(pA&&pB&&pA.distanceTo(pB)>.25)pairs.push({pA,pB,color:REGION_BY_ID[id]?.color||'#d4ad5a',opacity:.82});
+        }
+      }else if(nextMode==='deep'){
+        for(const [aId,bId] of DEEP_IDLE_PAIRS){
+          const pA=centerOfRegion(aId,'both'),pB=centerOfRegion(bId,'both');
+          if(pA&&pB&&pA.distanceTo(pB)>.25)pairs.push({pA,pB,color:REGION_BY_ID[aId]?.color||'#38bdf8',opacity:.56});
+        }
+      }
+      pairs.forEach(({pA,pB,color,opacity},i)=>{
+        const mid=pA.clone().lerp(pB,.5);
+        mid.y+=.42+(i%2)*.26;
+        const curve=new THREE.QuadraticBezierCurve3(pA,mid,pB);
+        const geo=new THREE.TubeGeometry(curve,28,.026,6,false);
+        const mat=createEnergyFlowMaterial({color,accent:'#fff7e0',speed:.78+i*.14,pulses:2.0,opacity});
+        const tube=new THREE.Mesh(geo,mat);tube.renderOrder=7;
+        synapseGroup.add(tube);synapseMats.push(mat);
+        const nodeA=createGlowSprite(color,.56,opacity*.82,.78);nodeA.position.copy(pA);nodeA.renderOrder=8;synapseGroup.add(nodeA);
+        if(i===pairs.length-1){const nodeB=createGlowSprite(color,.5,opacity*.7,.75);nodeB.position.copy(pB);nodeB.renderOrder=8;synapseGroup.add(nodeB);}
+      });
+    };
     const meshes=[],capGroups=new Map(),capRoot=new THREE.Group();
     let selectedMeshes=[],labelMesh=null,labelPoint=null,activeMode='surface',activeIsolate=false;
     let highlightMeshes=[],highlightGroups=[],showMarkers=false,glide=null;
@@ -156,6 +225,8 @@ export default function CortexBrain({profile, onSelect, compact=false,focus=null
     host.parentElement.appendChild(printImage);
     const beforePrint=()=>{
       const previousRatio=renderer.getPixelRatio();renderer.setPixelRatio(2);resize();
+      const wasAtmo=atmosphereGroup.visible,wasSyn=synapseGroup.visible;
+      atmosphereGroup.visible=false;synapseGroup.visible=false;
       const printCamera=camera.clone();
       if(model){
         const box=new THREE.Box3();meshes.filter(m=>m.visible).forEach(m=>box.union(new THREE.Box3().setFromObject(m)));
@@ -167,6 +238,7 @@ export default function CortexBrain({profile, onSelect, compact=false,focus=null
       }
       renderer.render(scene,printCamera);
       try{printImage.src=printSnapshot(renderer.domElement);}catch{printImage.removeAttribute('src');}
+      atmosphereGroup.visible=wasAtmo;synapseGroup.visible=wasSyn;
       renderer.setPixelRatio(previousRatio);resize();
     };
     const afterPrint=()=>requestAnimationFrame(()=>{if(!disposed){resize();renderer.render(scene,camera);}});
@@ -310,10 +382,15 @@ export default function CortexBrain({profile, onSelect, compact=false,focus=null
         const keptSide=hemisphere===keep||hemisphere==='M';
         mesh.position.copy(mesh.userData.restPosition);mesh.renderOrder=0;mat.clippingPlanes=[];
         mat.color.copy(colored&&!helper?baseColor:NEUTRAL);
-        // A pick should stand out: everything else is muted toward neutral grey-blue.
-        if(anySelected&&!linked&&!helper){mat.color.lerp(NEUTRAL,colored?.5:0).multiplyScalar(.9);dimmed++;}
-        if(lead&&colored)mat.color.offsetHSL(0,.12,-.05); // a little more saturated than its neighbours
-        mat.emissive.copy(baseColor);mat.emissiveIntensity=lead?(nextMode==='deep'?.22:.45):linked?.1:0;
+        if(nextMode==='surface'&&!anySelected&&colored&&!helper)mat.color.offsetHSL(0,-.08,-.07);
+        // A pick should stand out: everything else is muted toward cool observatory slate.
+        if(anySelected&&!linked&&!helper){mat.color.lerp(NEUTRAL,colored?.62:0).multiplyScalar(.76);dimmed++;}
+        if(lead&&colored)mat.color.offsetHSL(0,.16,-.03);
+        mat.emissive.copy(baseColor);
+        const baseEmissive=lead?(nextMode==='deep'?.42:.48):linked?.18:(nextMode==='surface'&&!anySelected&&colored&&!helper?.07:0);
+        mat.emissiveIntensity=baseEmissive;
+        mesh.userData.baseEmissive=baseEmissive;
+        mesh.userData.pulseLead=Boolean(lead);
         mat.opacity=1;mat.transparent=false;mat.depthWrite=true;mat.side=THREE.DoubleSide;
         mat.polygonOffset=false;mat.polygonOffsetFactor=0;mat.polygonOffsetUnits=0;mat.onBeforeCompile=()=>{};mat.customProgramCacheKey=()=> 'cc-solid';
         let show=layer!=='cap',ghost=false;
@@ -325,14 +402,14 @@ export default function CortexBrain({profile, onSelect, compact=false,focus=null
         }else if(nextMode==='deep'){
           if(layer==='cap')show=false;
           else if(kind==='cortex'||kind==='support'||(mesh.userData.regionId==='insula'&&!match)){ghost=!match;show=true;}
-          else{show=true;if(anySelected&&!lead){if(linked)mat.opacity=.5;else{mat.opacity=.16;mat.color.copy(NEUTRAL);}}}
+          else{show=true;if(anySelected&&!lead){if(linked)mat.opacity=.58;else{mat.opacity=.18;mat.color.copy(NEUTRAL);}}}
         }
-        // Linked cortex (and the insula, a buried cortical sheet) stays a tinted see-through layer unless it
-        // is the current stop, so deeper linked structures remain visible.
+        // Linked cortex (and the insula, a buried cortical sheet) stays a luminous Fresnel crystal glass shell
+        // unless it is the current stop, so deeper glowing circuits shine cleanly through.
         if(ghost){
-          mat.opacity=kind==='support'?.16:linked?.42:.11;mat.depthWrite=false;mat.side=THREE.FrontSide;mesh.renderOrder=5;
-          mat.polygonOffset=true;mat.polygonOffsetFactor=2;mat.polygonOffsetUnits=2;ghostify(mat);
-          if(!match)mat.emissiveIntensity=linked?.12:0;
+          mat.opacity=kind==='support'?.22:linked?.46:.16;mat.depthWrite=false;mat.side=THREE.FrontSide;mesh.renderOrder=5;
+          mat.polygonOffset=true;mat.polygonOffsetFactor=2;mat.polygonOffsetUnits=2;ghostify(mat,realmsTime,linked);
+          if(!match){mat.emissiveIntensity=linked?.18:.04;mesh.userData.baseEmissive=mat.emissiveIntensity;}
         }
         if(only&&id){show=match;mat.opacity=1;mat.clippingPlanes=[];mat.depthWrite=true;mat.polygonOffset=false;mesh.renderOrder=0;}
         mesh.visible=show;
@@ -351,6 +428,11 @@ export default function CortexBrain({profile, onSelect, compact=false,focus=null
       host.dataset.selectedVisible='';host.dataset.labelTarget='';labelMesh=null;labelPoint=null;
       host.dataset.story=mapping?'map':highlight.length?'stop':'';host.dataset.highlighted=highlight.map(h=>`${h.id}:${h.side}`).join(',');
       host.dataset.highlightMeshes=highlightMeshes.map(m=>m.name).join(',');host.dataset.highlightVisible='';host.dataset.dimmed=String(dimmed);
+      rebuildSynapses(nextMode,id,selectedSide,highlight);
+      if((id&&REGION_BY_ID[id])&&!reducedMotion()){
+        floorPulse=1;
+        shockwaves.push(spawnFocusShockwave(scene,new THREE.Vector3(0,-3.12,0),REGION_BY_ID[id]?.color||'#d4ad5a',3.4,.85));
+      }
       scheduleProbe();
     };
     const frameSelection=(targets=selectedMeshes,margin=1.08)=>{
@@ -381,7 +463,7 @@ export default function CortexBrain({profile, onSelect, compact=false,focus=null
       model.traverse(obj=>{
         if(!obj.isMesh)return;
         const mat=obj.material.clone();obj.material=mat;ownedMaterials.push(mat);
-        mat.roughness=Math.max(mat.roughness||.5,.5);mat.metalness=.02;mat.envMapIntensity=.42;
+        mat.roughness=.36;mat.metalness=.08;mat.envMapIntensity=.94;
         const count=(obj.geometry.index?.count||obj.geometry.attributes.position.count)/3;triangles+=count;
         const data=obj.userData;data.helper=Boolean(data.helper);
         if(data.layer!=='cap')drawn+=count;
@@ -407,7 +489,8 @@ export default function CortexBrain({profile, onSelect, compact=false,focus=null
     const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
     // A pick on the model selects it and tells a brain story that the person has taken over.
     const pickOnModel=(id,hemisphere)=>{const s=['L','R'].includes(hemisphere)?hemisphere:'both';chooseRef.current(id,s);notifyRef.current(id,s);};
-    controls.addEventListener('start',endGlide);
+    const onControlStart=()=>{endGlide();setRotate(false);};
+    controls.addEventListener('start',onControlStart);
     const pointerDown=event=>{down={x:event.clientX,y:event.clientY};};
     const pointerUp=event=>{
       if(!down||Math.hypot(event.clientX-down.x,event.clientY-down.y)>6){down=null;return;}down=null;
@@ -477,15 +560,49 @@ export default function CortexBrain({profile, onSelect, compact=false,focus=null
       if(host.dataset.markers!==String(items.length))host.dataset.markers=String(items.length);
     };
     let last=0;
-    const draw=time=>{if(disposed)return;frame=requestAnimationFrame(draw);if(!visible||document.hidden||time-last<32)return;last=time;if(glide)stepGlide(performance.now());controls.update();if(!needsRender&&!controls.autoRotate)return;updateLabel();updateMarkers();renderer.render(scene,camera);needsRender=false;host.dataset.renderCount=String((Number(host.dataset.renderCount)||0)+1);};
+    const clock=new THREE.Clock();
+    const draw=time=>{
+      if(disposed)return;
+      frame=requestAnimationFrame(draw);
+      if(!visible||document.hidden||time-last<24)return;
+      last=time;
+      const dt=Math.min(clock.getDelta(),.08);
+      const lowMotion=reducedMotion();
+      const t=clock.elapsedTime;
+      if(!lowMotion){
+        realmsTime.value=t;
+        floorPulse=Math.max(0,floorPulse-dt*1.4);
+        stageFloor.update(t,floorPulse);
+        motes.update(t);
+        for(let i=0;i<synapseMats.length;i++)synapseMats[i].uniforms.uTime.value=t+i*.42;
+        if(shockwaves.length)shockwaves=shockwaves.filter(sw=>sw.update(dt));
+        if(selectedMeshes.length||highlightMeshes.length){
+          const breath=Math.sin(t*2.8)*.13;
+          for(const m of meshes){
+            if(m.userData.pulseLead&&m.visible&&m.material?.emissive){
+              m.material.emissiveIntensity=Math.max(.12,(m.userData.baseEmissive||.42)+breath);
+            }
+          }
+        }
+      }
+      if(glide)stepGlide(performance.now());
+      controls.update();
+      const living=!lowMotion&&Boolean(model);
+      if(!needsRender&&!controls.autoRotate&&!living)return;
+      updateLabel();updateMarkers();renderer.render(scene,camera);needsRender=false;
+      host.dataset.renderCount=String((Number(host.dataset.renderCount)||0)+1);
+    };
     frame=requestAnimationFrame(draw);
     return()=>{
       disposed=true;cancelAnimationFrame(frame);if(probeTimer)clearTimeout(probeTimer);observer.disconnect();intersection.disconnect();
       canvas.removeEventListener('pointerdown',pointerDown);canvas.removeEventListener('pointerup',pointerUp);
       canvas.removeEventListener('keydown',keyDown);canvas.removeEventListener('webglcontextlost',lost);
       window.removeEventListener('beforeprint',beforePrint);window.removeEventListener('afterprint',afterPrint);printImage.remove();
-      controls.removeEventListener('change',markDirty);controls.removeEventListener('end',scheduleProbe);controls.removeEventListener('start',endGlide);controls.dispose();ownedMaterials.forEach(m=>m.dispose());
-      capGeometry.dispose();environment.dispose();pmrem.dispose();
+      controls.removeEventListener('change',markDirty);controls.removeEventListener('end',scheduleProbe);controls.removeEventListener('start',onControlStart);controls.dispose();
+      clearSynapses();shockwaves.forEach(sw=>sw.dispose());stageFloor.dispose();motes.dispose();
+      [backHaloCyan,backHaloBrass].forEach(sp=>{sp.userData?.__ownedTexture?.dispose();sp.material?.dispose();});
+      ownedMaterials.forEach(m=>m.dispose());
+      capGeometry.dispose();envRT.dispose();
       renderer.dispose();renderer.forceContextLoss();canvas.remove();engine.current=null;
     };
   },[attempt,compact,loadRequested]);
@@ -512,6 +629,9 @@ export default function CortexBrain({profile, onSelect, compact=false,focus=null
     </div>
     <div className="cc-brain-stage">
       <div ref={mount} className="cc-brain-canvas" />
+      <svg className="rm-stage-reticle cc-print-hide" viewBox="0 0 800 480" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M18 38 L18 18 L38 18 M762 18 L782 18 L782 38 M18 442 L18 462 L38 462 M762 462 L782 462 L782 442" fill="none" stroke="rgba(212,173,90,0.42)" strokeWidth="1.2"/>
+      </svg>
       {status==='ready'&&(!touchActive?<div className="cc-brain-touch-guard cc-print-hide"><button type="button" onClick={()=>setTouchActive(true)}>Enable 3D touch · page scroll is on</button></div>:<button type="button" className="cc-brain-touch-exit cc-print-hide" onClick={()=>setTouchActive(false)}>Return to page scrolling</button>)}
       <svg className="cc-region-leader cc-print-hide" aria-hidden="true"><line ref={lineRef}/></svg>
       <div ref={labelRef} className="cc-region-label cc-print-hide" aria-hidden="true">{region?.label}<small>{side==='L'?'Left':side==='R'?'Right':'Anatomy guide'}</small></div>

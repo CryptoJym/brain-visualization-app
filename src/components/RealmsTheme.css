@@ -1,0 +1,760 @@
+/* ============================================================================
+   Cortex Compass × Stiensgate / Realms Visual System
+   Physical Ref: Clinical Neurology Brass & Slate Theater + Midnight Observatory
+   Self-hosted Space Grotesk, Newsreader, IBM Plex Mono · Zero external requests
+   ============================================================================ */
+
+@media screen {
+  :root {
+    --rm-void: #05080d;
+    --rm-stage: #090e15;
+    --rm-panel: #101720;
+    --rm-panel-hi: #151f2b;
+    --rm-well: #060a10;
+    --rm-ink: #ede8dc;
+    --rm-muted: #98a6b4;
+    --rm-brass: #d4ad5a;
+    --rm-amber: #f59a3d;
+    --rm-cyan: #38bdf8;
+    --rm-teal: #3bb8a4;
+    --rm-alert: #e85442;
+    --rm-border: rgba(212, 173, 90, 0.30);
+    --rm-border-soft: rgba(212, 173, 90, 0.16);
+    --rm-border-cyan: rgba(56, 189, 248, 0.36);
+    --rm-bevel: inset 0 1px 0 rgba(255, 245, 224, 0.11), 0 14px 36px rgba(0, 0, 0, 0.62);
+    --rm-font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    --rm-font-display: 'Newsreader', Georgia, serif;
+    --rm-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html,
+  body {
+    background: var(--rm-void);
+    color: var(--rm-ink);
+    font-family: var(--rm-font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Deep obsidian observatory canvas with subtle brass/cyan atmosphere and drafting grid */
+  .cc-shell {
+    --cc-ink: var(--rm-ink);
+    --cc-sea: var(--rm-teal);
+    --cc-brass: var(--rm-brass);
+    --cc-paper: #f3eee2;
+    overflow-x: clip;
+    background-color: var(--rm-void);
+    background-image:
+      radial-gradient(ellipse 68% 44% at 74% 12%, rgba(56, 189, 248, 0.11), transparent 62%),
+      radial-gradient(ellipse 52% 40% at 14% 24%, rgba(212, 173, 90, 0.08), transparent 58%),
+      linear-gradient(rgba(212, 173, 90, 0.032) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(212, 173, 90, 0.032) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    color: var(--rm-ink);
+    font-family: var(--rm-font-sans);
+  }
+
+  /* Support banner */
+  .cc-support-bar {
+    background: #070b11;
+    border-bottom: 1px solid var(--rm-border-soft);
+    color: var(--rm-muted);
+    font-family: var(--rm-font-sans);
+  }
+
+  /* Topbar matching Stiensgate Clinical Neurology / Palomar Observatory header */
+  .cc-shell .cc-nav {
+    background: rgba(8, 13, 20, 0.92);
+    border-bottom: 1px solid var(--rm-border);
+    backdrop-filter: blur(12px);
+    box-shadow: inset 0 -1px 0 rgba(255, 245, 224, 0.05), 0 6px 24px rgba(0, 0, 0, 0.45);
+    min-height: 78px;
+  }
+
+  /* Precision typography across headings, eyebrows, and telemetry */
+  .cc-shell .cc-eyebrow,
+  .cc-shell .cc-atlas-heading,
+  .cc-shell .cc-domain-label,
+  .cc-shell .cc-brain-version,
+  .cc-shell .cc-brain-view-label,
+  .cc-shell .cc-promise-coordinate,
+  .cc-shell .cc-editions-caption,
+  .cc-shell .cc-edition-top span,
+  .cc-shell .cc-edition-index span,
+  .cc-shell .nh-process-domain {
+    font-family: var(--rm-font-mono);
+    color: var(--rm-brass);
+    letter-spacing: 0.14em;
+  }
+
+  .cc-shell .cc-welcome .cc-hero h1,
+  .cc-shell .cc-report-head h1,
+  .cc-shell .cc-context-page h1,
+  .cc-shell .nh-lab-head h1,
+  .cc-shell .nh-portrait-shell h1,
+  .cc-shell .cc-research-intro h1 {
+    font-family: var(--rm-font-sans);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    color: #f5f1e6;
+  }
+
+  .cc-welcome .cc-hero h1 em,
+  .cc-field-philosophy h2 em,
+  .cc-hero-edition-copy h2 em,
+  .cc-field-promise h2 em,
+  .cc-edition h3 em {
+    font-family: var(--rm-font-display);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--rm-amber);
+    letter-spacing: -0.025em;
+  }
+
+  .cc-welcome .cc-hero:before {
+    border-top: 2px solid var(--rm-amber);
+    box-shadow: 0 0 12px rgba(245, 154, 61, 0.45);
+  }
+
+  .cc-welcome .cc-hero-copy > p,
+  .cc-shell .cc-report-head p,
+  .cc-shell .nh-lab-head p,
+  .cc-shell .nh-portrait-shell > div > p {
+    color: #b4c0cc;
+  }
+
+  /* 3-Tier Stiensgate Hardware Buttons (sharp 3px chamfered bevel) */
+  .cc-shell .cc-primary,
+  .cc-shell .cc-secondary,
+  .cc-shell .bs-story .bs-primary,
+  .cc-shell .bs-story .bs-quiet,
+  .cc-shell .bs-story .bs-controls button {
+    border-radius: 3px;
+    font-family: var(--rm-font-mono);
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 120ms ease-out,
+      box-shadow 150ms ease;
+  }
+
+  .cc-shell .cc-primary,
+  .cc-shell .bs-story .bs-primary {
+    background: linear-gradient(180deg, #42c9b4 0%, #2ea695 100%);
+    border: 1px solid #7be8d6;
+    color: #051116;
+    font-weight: 600;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 20px rgba(46, 166, 149, 0.28);
+  }
+
+  .cc-shell .cc-primary:hover,
+  .cc-shell .bs-story .bs-primary:hover {
+    background: linear-gradient(180deg, #54d9c4 0%, #37baa7 100%);
+    border-color: #a6f7ea;
+    color: #041014;
+    transform: translateY(-1px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 26px rgba(56, 189, 248, 0.25);
+  }
+
+  .cc-shell .cc-secondary,
+  .cc-shell .bs-story .bs-quiet,
+  .cc-shell .bs-story .bs-controls button {
+    background: #121a24;
+    border: 1px solid var(--rm-border);
+    color: var(--rm-ink);
+    box-shadow: inset 0 1px 0 rgba(255, 245, 224, 0.08);
+  }
+
+  .cc-shell .cc-secondary:hover,
+  .cc-shell .bs-story .bs-quiet:hover,
+  .cc-shell .bs-story .bs-controls button:hover {
+    background: #1a2533;
+    border-color: var(--rm-amber);
+    color: #ffffff;
+  }
+
+  .cc-shell .cc-secondary:active,
+  .cc-shell .cc-primary:active {
+    transform: translateY(1px);
+  }
+
+  .cc-shell .cc-trust span:before {
+    content: '◆';
+    color: var(--rm-amber);
+    margin-right: 7px;
+  }
+
+  .cc-shell .cc-trust,
+  .cc-shell .cc-home-boundary {
+    color: var(--rm-muted);
+  }
+
+  /* ==========================================================================
+     3D CORTEX OBSERVATORY STAGE (Matching Stiensgate 00002 & 00051)
+     ========================================================================== */
+  .cc-shell .cc-atlas-heading {
+    color: var(--rm-brass);
+    border-bottom: 1px solid var(--rm-border-soft);
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+  }
+
+  .cc-shell .cc-atlas-heading span:last-child {
+    color: var(--rm-muted);
+    font-family: var(--rm-font-mono);
+    font-size: 10px;
+  }
+
+  .cc-shell .cc-brain.cc-brain-v2 {
+    border-radius: 3px;
+    border: 1px solid rgba(212, 173, 90, 0.38);
+    background:
+      radial-gradient(ellipse 68% 58% at 50% 42%, #0e2030 0%, #070d16 58%, #04070c 100%);
+    box-shadow: var(--rm-bevel);
+    color: var(--rm-ink);
+  }
+
+  .cc-welcome .cc-brain-v2.compact .cc-brain-stage {
+    height: 410px;
+  }
+
+  .cc-brain-v2 .cc-brain-stage {
+    height: 510px;
+  }
+
+  /* Replace old dull ellipse ring with crisp Stiensgate optical corner reticles */
+  .cc-welcome .cc-brain-stage:after {
+    display: none;
+  }
+
+  .rm-stage-reticle {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .cc-shell .cc-brain-v2-header {
+    padding: 13px 16px 10px;
+    border-bottom: 1px solid var(--rm-border-soft);
+    background: rgba(8, 13, 20, 0.72);
+  }
+
+  .cc-shell .cc-brain-version {
+    color: var(--rm-brass);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+  }
+
+  .cc-shell .cc-brain-modes {
+    background: var(--rm-well);
+    border: 1px solid var(--rm-border);
+    border-radius: 3px;
+    padding: 3px;
+    gap: 3px;
+  }
+
+  /* Prevent route-change programmatic focus on headings from painting a box at rest */
+  .cc-shell h1[tabindex='-1']:focus,
+  .cc-shell h1[tabindex='-1']:focus-visible,
+  .cc-shell h2[tabindex='-1']:focus,
+  .cc-shell h2[tabindex='-1']:focus-visible,
+  .cc-shell h1:focus:not(:focus-visible),
+  .cc-shell h2:focus:not(:focus-visible) {
+    outline: none !important;
+  }
+
+  /* Keep hero & brain explorer strictly contained on desktop without overriding mobile stack */
+  @media (min-width: 901px) {
+    .cc-welcome .cc-hero {
+      grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+      gap: clamp(24px, 3vw, 48px);
+      padding-inline: clamp(20px, 4vw, 72px);
+    }
+  }
+
+  .cc-shell .cc-brain-v2 button,
+  .cc-shell .cc-brain-v2 select {
+    border-radius: 2px;
+    font-family: var(--rm-font-mono);
+    font-size: 10.5px;
+    padding: 7px 9px;
+    letter-spacing: 0.03em;
+    color: #c2ced8;
+  }
+
+  /* Let all 12 Deep Hero Atlas chapter tabs wrap cleanly on desktop with zero clipping */
+  @media (min-width: 761px) {
+    .cc-shell .nh-domain-nav {
+      flex-wrap: wrap;
+      overflow-x: visible;
+    }
+  }
+
+  .cc-shell .cc-brain-v2 button:hover {
+    background: #1b2735;
+    border-color: rgba(212, 173, 90, 0.45);
+    color: #ffffff;
+  }
+
+  .cc-shell .cc-brain-v2 button[aria-pressed='true'] {
+    background: rgba(212, 173, 90, 0.16);
+    border-color: var(--rm-amber);
+    color: #fff6e0;
+    box-shadow: inset 0 1px 0 rgba(255, 232, 185, 0.2), 0 0 12px rgba(245, 154, 61, 0.16);
+  }
+
+  .cc-shell .cc-brain-v2-controls,
+  .cc-shell .cc-anatomy-options {
+    border-top: 1px solid var(--rm-border-soft);
+    background: rgba(8, 13, 20, 0.90);
+  }
+
+  .cc-shell .cc-brain-region-selector {
+    border-top: 1px solid var(--rm-border-soft);
+    background: rgba(7, 11, 17, 0.95);
+    color: var(--rm-muted);
+    font-family: var(--rm-font-mono);
+    font-size: 11px;
+  }
+
+  .cc-shell .cc-brain-region-selector select {
+    background: #0c141e;
+    border: 1px solid var(--rm-border);
+    color: var(--rm-ink);
+  }
+
+  .cc-shell .cc-brain-explanation {
+    background: #0a1018;
+    border-top: 1px solid var(--rm-border);
+    color: var(--rm-ink);
+  }
+
+  .cc-shell .cc-brain-view-label {
+    font-size: 9px;
+    color: rgba(212, 173, 90, 0.85);
+    letter-spacing: 0.16em;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+  }
+
+  /* Stiensgate Dark-Glass 3D Callout Pins & Leader Lines */
+  .cc-shell .cc-region-leader line,
+  .cc-shell .cc-story-leaders line {
+    stroke: rgba(212, 238, 248, 0.78);
+    stroke-width: 1;
+  }
+
+  .cc-shell .cc-region-label {
+    background: rgba(7, 12, 19, 0.92);
+    border: 1px solid rgba(212, 173, 90, 0.55);
+    border-radius: 2px;
+    backdrop-filter: blur(8px);
+    box-shadow: inset 0 1px 0 rgba(255, 245, 224, 0.14), 0 8px 22px rgba(0, 0, 0, 0.72);
+    font-family: var(--rm-font-mono);
+    color: #f4efe4;
+    padding: 7px 11px;
+  }
+
+  .cc-shell .cc-region-label small {
+    color: var(--rm-cyan);
+    font-family: var(--rm-font-sans);
+    letter-spacing: 0.02em;
+  }
+
+  .cc-shell .cc-story-marker {
+    border-radius: 2px;
+    height: 28px;
+    padding: 0 11px 0 6px;
+    border: 1px solid var(--marker, var(--rm-brass));
+    background: rgba(7, 12, 19, 0.92);
+    backdrop-filter: blur(8px);
+    box-shadow: inset 0 1px 0 rgba(255, 245, 224, 0.12), 0 6px 18px rgba(0, 0, 0, 0.68);
+    font-family: var(--rm-font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: #f4efe4;
+  }
+
+  .cc-shell .cc-story-marker b {
+    width: 18px;
+    height: 18px;
+    border-radius: 2px;
+    box-shadow: 0 0 8px var(--marker, var(--rm-cyan));
+    font-family: var(--rm-font-mono);
+    font-size: 10px;
+  }
+
+  .cc-shell .cc-brain-loading {
+    background: rgba(6, 10, 16, 0.92);
+    font-family: var(--rm-font-mono);
+    color: var(--rm-ink);
+  }
+
+  /* ==========================================================================
+     CARDS, PANELS, FLOW STRIP & HERO SHOWCASE
+     ========================================================================== */
+  .cc-shell .cc-method-strip {
+    border-top: 1px solid var(--rm-border);
+    border-bottom: 1px solid var(--rm-border);
+  }
+
+  .cc-shell .cc-method-strip > div {
+    border-right: 1px solid var(--rm-border-soft);
+  }
+
+  .cc-shell .cc-method-strip b {
+    font-family: var(--rm-font-mono);
+    color: var(--rm-amber);
+    font-weight: 500;
+  }
+
+  .cc-shell .cc-hero-edition-showcase {
+    border-radius: 3px;
+    border: 1px solid rgba(212, 173, 90, 0.42);
+    background:
+      radial-gradient(ellipse at 95% 10%, rgba(56, 189, 248, 0.14), transparent 58%),
+      radial-gradient(ellipse at 10% 95%, rgba(212, 173, 90, 0.08), transparent 52%),
+      #090f17;
+    box-shadow: var(--rm-bevel);
+  }
+
+  .cc-shell .cc-hero-edition-art > span {
+    border-radius: 2px;
+    font-family: var(--rm-font-mono);
+    background: rgba(6, 10, 16, 0.90);
+    border: 1px solid var(--rm-brass);
+    color: var(--rm-brass);
+  }
+
+  .cc-shell .cc-hero-edition-copy h2 {
+    font-family: var(--rm-font-sans);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .cc-shell .cc-hero-edition-copy h2 em {
+    font-family: var(--rm-font-display);
+    color: var(--rm-amber);
+  }
+
+  .cc-shell .cc-edition-features article {
+    border-top: 1px solid var(--rm-border);
+  }
+
+  /* Editorial archival paper contrast section below fold */
+  .cc-shell .cc-field-intro {
+    border-radius: 4px 4px 0 0;
+    background: #f3eee2;
+    border-top: 2px solid var(--rm-brass);
+    color: #152028;
+  }
+
+  .cc-shell .cc-field-intro .cc-eyebrow {
+    color: #8a5c22;
+  }
+
+  .cc-shell .cc-field-philosophy h2 {
+    font-family: var(--rm-font-sans);
+    font-weight: 600;
+    color: #121b22;
+  }
+
+  .cc-shell .cc-field-philosophy h2 em {
+    color: #146968;
+  }
+
+  .cc-shell .cc-edition {
+    border-radius: 3px;
+  }
+
+  .cc-shell .cc-edition-personal {
+    background: radial-gradient(ellipse at 85% 18%, #132838, #090f17 70%);
+    border: 1px solid rgba(212, 173, 90, 0.45);
+    box-shadow: 0 14px 34px rgba(9, 15, 23, 0.28);
+  }
+
+  .cc-shell .cc-edition-scientific {
+    background: #eae4d6;
+    border: 1px solid #bfb39b;
+  }
+
+  /* Results, Brain Story, Assessment, Context, Backup & Deep Hero Atlas Cards */
+  .cc-shell .cc-map-card,
+  .cc-shell .cc-insights,
+  .cc-shell .cc-panel,
+  .cc-shell .cc-priority,
+  .cc-shell .cc-summary-grid > div,
+  .cc-shell .cc-load,
+  .cc-shell .cc-report-gateway,
+  .cc-shell .cc-development-overview,
+  .cc-shell .cc-context-question,
+  .cc-shell .cc-question,
+  .cc-shell .nh-process,
+  .cc-shell .nh-live-profile,
+  .cc-shell .cc-edition-controls,
+  .cc-shell .cc-save-panel {
+    background: var(--rm-panel);
+    border: 1px solid var(--rm-border);
+    border-radius: 3px;
+    box-shadow: inset 0 1px 0 rgba(255, 245, 224, 0.08);
+  }
+
+  .cc-shell .cc-priority-grid article,
+  .cc-shell .cc-maturation-systems article,
+  .cc-shell .cc-development-study,
+  .cc-shell .bs-story .bs-legend-item,
+  .cc-shell .bs-story .bs-study,
+  .cc-shell .bs-story .bs-stop-answers li {
+    background: #0c121a;
+    border: 1px solid var(--rm-border-soft);
+    border-radius: 3px;
+  }
+
+  .cc-shell .bs-story .bs-legend-item:hover,
+  .cc-shell .bs-story .bs-legend-item[aria-current='step'] {
+    background: #141f2c;
+    border-color: var(--marker, var(--rm-amber));
+  }
+
+  .cc-shell .bs-story .bs-slot {
+    background: #080d14;
+    border-top: 1px solid var(--rm-border-soft);
+  }
+
+  .cc-shell .bs-story .bs-num {
+    border-radius: 2px;
+    font-family: var(--rm-font-mono);
+  }
+
+  .cc-shell .bs-story .bs-stop-name {
+    font-family: var(--rm-font-display);
+  }
+
+  .cc-shell .bs-story .bs-stop-meaning p {
+    border-left: 3px solid var(--rm-brass);
+    border-radius: 0 3px 3px 0;
+    background: rgba(212, 173, 90, 0.09);
+  }
+
+  .cc-shell .cc-chip {
+    border-radius: 2px;
+    border: 1px solid var(--rm-border);
+    background: #0a1018;
+    font-family: var(--rm-font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--rm-brass);
+  }
+
+  .cc-shell .cc-progress {
+    background: #141e29;
+  }
+
+  .cc-shell .cc-progress i {
+    background: linear-gradient(90deg, var(--rm-teal), var(--rm-amber));
+    box-shadow: 0 0 12px rgba(245, 154, 61, 0.4);
+  }
+
+  .cc-shell .cc-choice button,
+  .cc-shell .cc-pills button,
+  .cc-shell .nh-choice-row button,
+  .cc-shell .nh-domain-nav button,
+  .cc-shell .cc-development-stages button {
+    border-radius: 3px;
+    background: #0b1119;
+    border: 1px solid rgba(212, 173, 90, 0.25);
+    color: #c5d0db;
+    font-family: var(--rm-font-mono);
+  }
+
+  .cc-shell .cc-choice button.selected,
+  .cc-shell .cc-pills button.selected,
+  .cc-shell .nh-choice-row button[aria-pressed='true'],
+  .cc-shell .nh-domain-nav button[aria-pressed='true'],
+  .cc-shell .cc-development-stages button[aria-pressed='true'] {
+    background: rgba(59, 184, 164, 0.16);
+    border-color: var(--rm-teal);
+    color: #eefcf9;
+    box-shadow: inset 0 1px 0 rgba(126, 232, 196, 0.25);
+  }
+
+  .cc-shell .cc-journey-rail {
+    border-bottom-color: var(--rm-border-soft);
+  }
+
+  .cc-shell .cc-journey-rail li > span {
+    border-radius: 2px;
+    font-family: var(--rm-font-mono);
+    border-color: var(--rm-border);
+  }
+
+  .cc-shell .cc-journey-rail li[aria-current='step'] > span {
+    background: rgba(212, 173, 90, 0.2);
+    border-color: var(--rm-amber);
+    color: #fff6e0;
+  }
+
+  /* ==========================================================================
+     SYMBOLIC OBSERVATORY EMBLEM (Portrait Studio & Superhero Report)
+     ========================================================================== */
+  .nh-portrait {
+    border-radius: 3px !important;
+    border: 1px solid rgba(212, 173, 90, 0.48) !important;
+    background: radial-gradient(circle at 50% 42%, #102434 0%, #070d15 68%, #04070c 100%) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 245, 224, 0.12), 0 18px 48px rgba(0, 0, 0, 0.65) !important;
+  }
+
+  .nh-portrait-placeholder {
+    position: relative;
+    overflow: hidden;
+    justify-content: flex-start;
+    padding-top: 96px;
+    gap: 8px;
+  }
+
+  .nh-portrait-placeholder:before,
+  .nh-portrait-placeholder:after {
+    display: none !important;
+  }
+
+  .rm-astrolabe-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .nh-portrait-placeholder .nh-emblem {
+    width: 96px;
+    height: 96px;
+    padding: 11px;
+    background: radial-gradient(circle, rgba(244, 248, 250, 0.96) 55%, rgba(212, 173, 90, 0.22) 100%);
+    border: 1.5px solid rgba(212, 173, 90, 0.72);
+    box-shadow: 0 0 28px rgba(56, 189, 248, 0.28), 0 0 12px rgba(212, 173, 90, 0.24);
+    margin-bottom: 58px;
+    z-index: 1;
+  }
+
+  .nh-portrait-placeholder b {
+    font-family: var(--rm-font-display);
+    font-size: 25px;
+    font-weight: 500;
+    color: #f4efe4;
+    z-index: 1;
+    margin-top: 8px;
+  }
+
+  .nh-portrait-placeholder small {
+    font-family: var(--rm-font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--rm-brass);
+    z-index: 1;
+  }
+
+  .nh-portrait figcaption {
+    background: #070c13 !important;
+    border-top: 1px solid var(--rm-border-soft) !important;
+    font-family: var(--rm-font-mono);
+    color: var(--rm-muted) !important;
+  }
+
+  /* ==========================================================================
+     HEXAGONAL OBSERVATORY SPIDERGRAPH (Deep Hero Atlas Live Composition)
+     ========================================================================== */
+  .rm-radar-wrap {
+    margin: 14px 0 18px;
+    padding: 12px 10px 8px;
+    background: var(--rm-well);
+    border: 1px solid var(--rm-border-soft);
+    border-radius: 3px;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.55);
+  }
+
+  .rm-radar-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 6px 6px;
+    font-family: var(--rm-font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    color: var(--rm-brass);
+    border-bottom: 1px solid var(--rm-border-soft);
+  }
+
+  .rm-radar-head span:last-child {
+    color: var(--rm-teal);
+  }
+
+  .rm-radar-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 340px;
+    margin: 4px auto 0;
+  }
+
+  .rm-radar-label {
+    fill: #d8e1ea;
+    font-family: var(--rm-font-sans);
+    font-size: 9.5px;
+    font-weight: 500;
+  }
+
+  .rm-radar-val {
+    fill: #3bb8a4;
+    font-family: var(--rm-font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+  }
+
+  /* ==========================================================================
+     SCIENTIFIC & SUPERHERO REPORT PLATES (Fix cropped 2D cutaway plate + brass frame)
+     ========================================================================== */
+  .cc-atlas-plate {
+    border: 1px solid var(--rm-border) !important;
+    border-radius: 3px !important;
+    background: radial-gradient(ellipse at 50% 45%, #112232 0%, #070d15 78%) !important;
+    overflow: hidden;
+  }
+
+  .cc-atlas-plate img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 360px;
+    object-fit: contain !important;
+    padding: 12px;
+    background: transparent;
+  }
+
+  .cc-reports-screen[data-edition='cinematic'] .cc-report-document {
+    border-radius: 3px;
+  }
+
+  .cc-reports-screen[data-edition='cinematic'] :is(.nh-hero-cover, .nh-card-page, .cc-science-cover, .cc-super-cover) {
+    --hero-ink: #070c13;
+    --hero-gold: #d4ad5a;
+  }
+
+  .cc-reports-screen[data-edition='cinematic'] .nh-guide-hero h1,
+  .cc-reports-screen[data-edition='cinematic'] .cc-science-cover h1,
+  .cc-reports-screen[data-edition='cinematic'] .nh-card-page h1 {
+    font-family: var(--rm-font-display);
+  }
+}
+
+@media print {
+  .rm-stage-reticle,
+  .rm-astrolabe-svg,
+  .rm-radar-wrap {
+    display: none !important;
+  }
+}
